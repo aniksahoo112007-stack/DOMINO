@@ -1,0 +1,6 @@
+{
+  "name": "DOMINO — Consequence Intelligence Engine",
+  "description": "See the consequences before they happen. Deterministic dependency graph modeling, isolated what-if scenario simulation, and provider-independent consequence intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

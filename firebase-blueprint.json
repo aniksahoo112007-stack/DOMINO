@@ -1,0 +1,581 @@
+{
+  "entities": {
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "Private user preferences and UI configuration for a DOMINO user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "system"]
+        },
+        "preferredProvider": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "theme", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Top-level consequence modeling workspace owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "domain": {
+          "type": "string",
+          "enum": [
+            "software_infrastructure",
+            "business_operations",
+            "supply_chain",
+            "education",
+            "project_management",
+            "general_organization"
+          ]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "graphVersion": {
+          "type": "number"
+        },
+        "entitiesCount": {
+          "type": "number"
+        },
+        "relationshipsCount": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "description",
+        "domain",
+        "archived",
+        "graphVersion",
+        "entitiesCount",
+        "relationshipsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceGraphSnapshot": {
+      "title": "WorkspaceGraphSnapshot",
+      "description": "Versioned graph state including entities, directed relationships, evidence, assumptions, constraints, and scenarios.",
+      "type": "object",
+      "properties": {
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "graphVersion": {
+          "type": "number"
+        },
+        "entities": {
+          "type": "array"
+        },
+        "relationships": {
+          "type": "array"
+        },
+        "evidence": {
+          "type": "array"
+        },
+        "assumptions": {
+          "type": "array"
+        },
+        "constraints": {
+          "type": "array"
+        },
+        "scenarios": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "workspaceId",
+        "ownerId",
+        "graphVersion",
+        "entities",
+        "relationships",
+        "evidence",
+        "assumptions",
+        "constraints",
+        "scenarios",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnalysisRunDoc": {
+      "title": "AnalysisRunDoc",
+      "description": "Persisted deterministic and optional AI-assisted consequence analysis run.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "scenarioName": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "graphVersion": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "degraded_no_ai", "failed", "cancelled"]
+        },
+        "deterministicResult": {
+          "type": "object"
+        },
+        "aiArtifact": {
+          "type": "object"
+        },
+        "aiError": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "ownerId",
+        "scenarioName",
+        "graphVersion",
+        "status",
+        "deterministicResult",
+        "createdAt"
+      ]
+    },
+    "AuditEventDoc": {
+      "title": "AuditEventDoc",
+      "description": "Append-only workspace audit event record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "actor": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["workspace", "entity", "relationship", "scenario", "analysis", "ai_review", "settings"]
+        },
+        "targetLabel": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "workspaceId",
+        "ownerId",
+        "action",
+        "actor",
+        "targetType",
+        "targetLabel",
+        "createdAt"
+      ]
+    },
+    "RepositoryConnection": {
+      "title": "RepositoryConnection",
+      "description": "Owner-scoped public GitHub repository metadata and latest scan summary (never stores credentials or raw source code).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "canonicalUrl": {
+          "type": "string",
+          "maxLength": 260
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "defaultBranch": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "selectedBranch": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "latestCommitSha": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40
+        },
+        "latestSnapshotId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "latestScanStatus": {
+          "type": "string",
+          "enum": ["completed", "completed_partial"]
+        },
+        "primaryLanguage": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "indexedFileCount": {
+          "type": "number"
+        },
+        "parsedFileCount": {
+          "type": "number"
+        },
+        "resolvedLocalDependencies": {
+          "type": "number"
+        },
+        "externalDependencies": {
+          "type": "number"
+        },
+        "unresolvedImports": {
+          "type": "number"
+        },
+        "circularDependenciesCount": {
+          "type": "number"
+        },
+        "linkedWorkspaceIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "fullName",
+        "owner",
+        "name",
+        "canonicalUrl",
+        "description",
+        "defaultBranch",
+        "selectedBranch",
+        "latestCommitSha",
+        "latestSnapshotId",
+        "latestScanStatus",
+        "indexedFileCount",
+        "parsedFileCount",
+        "resolvedLocalDependencies",
+        "externalDependencies",
+        "unresolvedImports",
+        "circularDependenciesCount",
+        "linkedWorkspaceIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RepositoryAnalysisSnapshotDoc": {
+      "title": "RepositoryAnalysisSnapshotDoc",
+      "description": "Commit-pinned repository analysis header with coverage, technologies, cycles, warnings, and chunk manifest (large arrays stored in chunks subcollection).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "connectionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "branch": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "commitSha": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 40
+        },
+        "scanStatus": {
+          "type": "string",
+          "enum": ["completed", "completed_partial"]
+        },
+        "durationMs": {
+          "type": "number"
+        },
+        "repository": {
+          "type": "object"
+        },
+        "limits": {
+          "type": "object"
+        },
+        "coverage": {
+          "type": "object"
+        },
+        "warnings": {
+          "type": "array"
+        },
+        "technologies": {
+          "type": "array"
+        },
+        "cycles": {
+          "type": "array"
+        },
+        "envVarNames": {
+          "type": "array"
+        },
+        "chunkCounts": {
+          "type": "object"
+        },
+        "schemaVersion": {
+          "type": "number"
+        },
+        "symbolAnalysisMeta": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "connectionId",
+        "ownerId",
+        "branch",
+        "commitSha",
+        "scanStatus",
+        "durationMs",
+        "repository",
+        "limits",
+        "coverage",
+        "warnings",
+        "technologies",
+        "cycles",
+        "envVarNames",
+        "chunkCounts",
+        "createdAt"
+      ]
+    },
+    "RepositorySnapshotChunkDoc": {
+      "title": "RepositorySnapshotChunkDoc",
+      "description": "Bounded chunk (<= 100 records) of files, imports, graph nodes, graph edges, evidence, or Phase 02.2 symbol records for a commit-pinned repository snapshot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "connectionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "snapshotId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "chunkKind": {
+          "type": "string",
+          "enum": [
+            "files",
+            "imports",
+            "nodes",
+            "edges",
+            "evidence",
+            "symbols",
+            "symbol_references",
+            "call_sites",
+            "symbol_edges"
+          ]
+        },
+        "chunkIndex": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "connectionId",
+        "snapshotId",
+        "ownerId",
+        "chunkKind",
+        "chunkIndex",
+        "items",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPreference" },
+      "description": "Private user settings and preferences document, strictly readable and writable only by the authenticated owner."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "User-owned DOMINO workspaces with strict owner isolation."
+    },
+    "/workspaces/{workspaceId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/WorkspaceGraphSnapshot" },
+      "description": "Current versioned graph state (entities, relationships, evidence, assumptions, constraints, scenarios) gated by parent workspace ownership."
+    },
+    "/workspaces/{workspaceId}/analysisRuns/{runId}": {
+      "schema": { "$ref": "#/entities/AnalysisRunDoc" },
+      "description": "Historical consequence analysis runs gated by parent workspace ownership."
+    },
+    "/workspaces/{workspaceId}/auditEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/AuditEventDoc" },
+      "description": "Append-only workspace audit trail gated by parent workspace ownership."
+    },
+    "/repositoryConnections/{connectionId}": {
+      "schema": { "$ref": "#/entities/RepositoryConnection" },
+      "description": "Owner-scoped public GitHub repository connection summaries and workspace links."
+    },
+    "/repositoryConnections/{connectionId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/RepositoryAnalysisSnapshotDoc" },
+      "description": "Commit-pinned repository analysis snapshot headers gated by parent repository connection ownership."
+    },
+    "/repositoryConnections/{connectionId}/snapshots/{snapshotId}/chunks/{chunkId}": {
+      "schema": { "$ref": "#/entities/RepositorySnapshotChunkDoc" },
+      "description": "Bounded data chunks (files, imports, graph nodes, graph edges, evidence) keeping every Firestore document well under 1MB."
+    }
+  }
+}

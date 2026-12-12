@@ -1,0 +1,329 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* DOMINO Light Frosted OS Palette */
+    --domino-bg: #ecf0f7;
+    --domino-bg-elevated: #f7f9fc;
+    --domino-surface: rgba(255, 255, 255, 0.72);
+    --domino-surface-strong: rgba(255, 255, 255, 0.88);
+    --domino-surface-card: rgba(255, 255, 255, 0.68);
+    --domino-surface-nav: rgba(255, 255, 255, 0.76);
+    --domino-surface-subtle: rgba(238, 243, 251, 0.72);
+    --domino-surface-opaque: #ffffff;
+    --domino-border: rgba(15, 23, 42, 0.085);
+    --domino-border-strong: rgba(15, 23, 42, 0.145);
+    --domino-rim: rgba(255, 255, 255, 0.92);
+    --domino-text: #0f172a;
+    --domino-text-muted: #475569;
+    --domino-text-subtle: #64748b;
+    --domino-accent: #544bd4;
+    --domino-accent-soft: rgba(84, 75, 212, 0.10);
+    --domino-cyan: #0b8398;
+    --domino-cyan-soft: rgba(11, 131, 152, 0.10);
+    --domino-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.11), 0 2px 6px -1px rgba(15, 23, 42, 0.045);
+    --domino-shadow-lg: 0 24px 60px -20px rgba(15, 23, 42, 0.18), 0 4px 14px -4px rgba(15, 23, 42, 0.07);
+    --domino-overlay: rgba(15, 23, 42, 0.36);
+  }
+
+  .dark {
+    /* DOMINO Midnight Navy & Deep Graphite Frosted OS Palette */
+    --domino-bg: #070b14;
+    --domino-bg-elevated: #0d1322;
+    --domino-surface: rgba(16, 23, 39, 0.68);
+    --domino-surface-strong: rgba(19, 28, 46, 0.86);
+    --domino-surface-card: rgba(18, 26, 44, 0.62);
+    --domino-surface-nav: rgba(11, 16, 29, 0.78);
+    --domino-surface-subtle: rgba(13, 20, 34, 0.58);
+    --domino-surface-opaque: #111827;
+    --domino-border: rgba(148, 163, 184, 0.13);
+    --domino-border-strong: rgba(148, 163, 184, 0.23);
+    --domino-rim: rgba(255, 255, 255, 0.08);
+    --domino-text: #f1f5f9;
+    --domino-text-muted: #a1b0c4;
+    --domino-text-subtle: #78889e;
+    --domino-accent: #9891ff;
+    --domino-accent-soft: rgba(152, 145, 255, 0.14);
+    --domino-cyan: #52c6da;
+    --domino-cyan-soft: rgba(82, 198, 218, 0.13);
+    --domino-shadow: 0 20px 48px -18px rgba(0, 0, 0, 0.62), 0 2px 8px -2px rgba(0, 0, 0, 0.42);
+    --domino-shadow-lg: 0 32px 72px -22px rgba(0, 0, 0, 0.78), 0 6px 18px -4px rgba(0, 0, 0, 0.5);
+    --domino-overlay: rgba(2, 6, 16, 0.66);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--domino-bg);
+    color: var(--domino-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono, .tabular-metric {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--domino-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Layered OS Ambient Backdrop */
+.domino-ambient-bg {
+  background-color: var(--domino-bg);
+  background-image:
+    radial-gradient(62% 48% at 10% 4%, rgba(98, 88, 232, 0.125), transparent 72%),
+    radial-gradient(56% 46% at 90% 8%, rgba(11, 143, 163, 0.105), transparent 70%),
+    radial-gradient(52% 45% at 50% 96%, rgba(84, 75, 212, 0.065), transparent 76%);
+}
+
+.dark .domino-ambient-bg {
+  background-image:
+    radial-gradient(60% 46% at 8% 4%, rgba(124, 112, 255, 0.165), transparent 70%),
+    radial-gradient(54% 44% at 92% 8%, rgba(45, 190, 212, 0.12), transparent 70%),
+    radial-gradient(58% 42% at 50% 100%, rgba(28, 40, 68, 0.65), transparent 80%);
+}
+
+/* Subtle architectural grid motif for landing & auth surfaces */
+.domino-grid-motif {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.038) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.dark .domino-grid-motif {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+}
+
+/* ==========================================================================
+   DOMINO Design System 2.0 — OS-Inspired Frosted Glass Surface System
+   ========================================================================== */
+
+.glass-nav {
+  background: var(--domino-surface-nav);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--domino-border);
+  box-shadow: inset 0 1px 0 var(--domino-rim), 0 10px 30px -14px rgba(15, 23, 42, 0.14);
+}
+
+.glass-toolbar {
+  background: var(--domino-surface-strong);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid var(--domino-border-strong);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow);
+}
+
+.glass-panel {
+  background: var(--domino-surface);
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  border: 1px solid var(--domino-border);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow);
+}
+
+.glass-panel-strong {
+  background: var(--domino-surface-strong);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid var(--domino-border-strong);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow);
+}
+
+.glass-card {
+  background: var(--domino-surface-card);
+  backdrop-filter: blur(16px) saturate(145%);
+  -webkit-backdrop-filter: blur(16px) saturate(145%);
+  border: 1px solid var(--domino-border);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 200ms ease;
+}
+
+.glass-card:hover {
+  border-color: var(--domino-border-strong);
+}
+
+.glass-inspector {
+  background: var(--domino-surface-strong);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--domino-border-strong);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow-lg);
+}
+
+.glass-modal {
+  background: var(--domino-surface-strong);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  border: 1px solid var(--domino-border-strong);
+  box-shadow: inset 0 1px 0 var(--domino-rim), var(--domino-shadow-lg);
+}
+
+.glass-overlay {
+  background: var(--domino-overlay);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.glass-surface-subtle {
+  background: var(--domino-surface-subtle);
+  border: 1px solid var(--domino-border);
+}
+
+/* Graceful fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-nav,
+  .glass-toolbar,
+  .glass-panel,
+  .glass-panel-strong,
+  .glass-card,
+  .glass-inspector,
+  .glass-modal {
+    background: var(--domino-surface-opaque);
+  }
+}
+
+/* React Flow Theme Integration (lightweight CSS, zero per-node blur) */
+.react-flow__controls {
+  background: var(--domino-surface-strong) !important;
+  border: 1px solid var(--domino-border-strong) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: var(--domino-shadow) !important;
+}
+
+.react-flow__controls-button {
+  background: transparent !important;
+  border-bottom: 1px solid var(--domino-border) !important;
+  color: var(--domino-text) !important;
+  fill: currentColor !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--domino-accent-soft) !important;
+}
+
+.react-flow__minimap {
+  background: var(--domino-surface-strong) !important;
+  border: 1px solid var(--domino-border-strong) !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: var(--domino-shadow) !important;
+}
+
+.react-flow__attribution {
+  background: transparent !important;
+  opacity: 0.4;
+  font-size: 10px;
+}
+
+/* Propagation Flow Keyframe */
+@keyframes dominoDashFlow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.domino-edge-propagating {
+  stroke-dasharray: 6 6;
+  animation: dominoDashFlow 0.9s linear infinite;
+}
+
+/* Subtle Ambient Drift (compositor-only transform) */
+@keyframes dominoOrbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+.domino-orb-drift {
+  animation: dominoOrbDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .domino-edge-propagating,
+  .domino-orb-drift {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.reduced-motion .domino-edge-propagating,
+.reduced-motion .domino-orb-drift {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   DOMINO Theme-Aware Subtle Scrollbars (Accessible, Keyboard & Wheel Safe)
+   ========================================================================== */
+.domino-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.32) transparent;
+}
+
+.dark .domino-scroll {
+  scrollbar-color: rgba(148, 163, 184, 0.24) transparent;
+}
+
+.domino-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.domino-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.domino-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+.dark .domino-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(148, 163, 184, 0.22);
+}
+
+.domino-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(84, 75, 212, 0.45);
+}
+
+.dark .domino-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(152, 145, 255, 0.42);
+}
+
+@media (forced-colors: active) {
+  .domino-scroll {
+    scrollbar-color: auto;
+  }
+}

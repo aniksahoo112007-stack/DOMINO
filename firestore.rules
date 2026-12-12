@@ -1,0 +1,461 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isWorkspaceOwner(workspaceId) {
+      return exists(/databases/$(database)/documents/workspaces/$(workspaceId))
+        && get(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+    }
+
+    function isWorkspaceOwnerAfter(workspaceId) {
+      return existsAfter(/databases/$(database)/documents/workspaces/$(workspaceId))
+        && getAfter(/databases/$(database)/documents/workspaces/$(workspaceId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidUserPreference(data, userId) {
+      return data.keys().hasAll(['ownerId', 'theme', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'theme', 'preferredProvider', 'reducedMotion', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.theme in ['light', 'dark', 'system']
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && (!('preferredProvider' in data) || (data.preferredProvider is string && data.preferredProvider.size() <= 64))
+        && (!('reducedMotion' in data) || data.reducedMotion is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspace(data, workspaceId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'description', 'domain',
+          'archived', 'graphVersion', 'entitiesCount', 'relationshipsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'description', 'domain',
+          'archived', 'graphVersion', 'entitiesCount', 'relationshipsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == workspaceId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.description is string && data.description.size() <= 1000
+        && data.domain in [
+          'software_infrastructure',
+          'business_operations',
+          'supply_chain',
+          'education',
+          'project_management',
+          'general_organization'
+        ]
+        && data.archived is bool
+        && data.graphVersion is number && data.graphVersion >= 1 && data.graphVersion <= 100000
+        && data.entitiesCount is number && data.entitiesCount >= 0 && data.entitiesCount <= 250
+        && data.relationshipsCount is number && data.relationshipsCount >= 0 && data.relationshipsCount <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSnapshot(data, workspaceId) {
+      return data.keys().hasAll([
+          'workspaceId', 'ownerId', 'graphVersion',
+          'entities', 'relationships', 'evidence',
+          'assumptions', 'constraints', 'scenarios',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'workspaceId', 'ownerId', 'graphVersion',
+          'entities', 'relationships', 'evidence',
+          'assumptions', 'constraints', 'scenarios',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.workspaceId) && data.workspaceId == workspaceId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.graphVersion is number && data.graphVersion >= 1 && data.graphVersion <= 100000
+        && data.entities is list && data.entities.size() <= 250
+        && (data.entities.size() == 0 || data.entities[0] is map)
+        && data.relationships is list && data.relationships.size() <= 500
+        && (data.relationships.size() == 0 || data.relationships[0] is map)
+        && data.evidence is list && data.evidence.size() <= 150
+        && (data.evidence.size() == 0 || data.evidence[0] is map)
+        && data.assumptions is list && data.assumptions.size() <= 150
+        && (data.assumptions.size() == 0 || data.assumptions[0] is map)
+        && data.constraints is list && data.constraints.size() <= 150
+        && (data.constraints.size() == 0 || data.constraints[0] is map)
+        && data.scenarios is list && data.scenarios.size() <= 60
+        && (data.scenarios.size() == 0 || data.scenarios[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalysisRun(data, workspaceId, runId) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'ownerId', 'scenarioName',
+          'graphVersion', 'status', 'deterministicResult', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'ownerId', 'scenarioName',
+          'graphVersion', 'status', 'deterministicResult', 'aiArtifact', 'aiError', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == runId
+        && isValidId(data.workspaceId) && data.workspaceId == workspaceId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.scenarioName is string && data.scenarioName.size() >= 1 && data.scenarioName.size() <= 180
+        && data.graphVersion is number && data.graphVersion >= 1
+        && data.status in ['completed', 'degraded_no_ai', 'failed', 'cancelled']
+        && data.deterministicResult is map
+        && (!('aiArtifact' in data) || data.aiArtifact is map)
+        && (!('aiError' in data) || (data.aiError is string && data.aiError.size() <= 500))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditEvent(data, workspaceId, eventId) {
+      return data.keys().hasAll([
+          'id', 'workspaceId', 'ownerId', 'action',
+          'actor', 'targetType', 'targetLabel', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'workspaceId', 'ownerId', 'action',
+          'actor', 'targetType', 'targetLabel', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == eventId
+        && isValidId(data.workspaceId) && data.workspaceId == workspaceId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 200
+        && data.actor is string && data.actor.size() >= 1 && data.actor.size() <= 140
+        && data.targetType in ['workspace', 'entity', 'relationship', 'scenario', 'analysis', 'ai_review', 'settings']
+        && data.targetLabel is string && data.targetLabel.size() <= 180
+        && data.createdAt is timestamp;
+    }
+
+    // Private user preferences (strictly owner-isolated, no list allowed)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPreference(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserPreference(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'theme', 'preferredProvider', 'reducedMotion', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // User-owned DOMINO workspaces
+    match /workspaces/{workspaceId} {
+      allow get: if isSignedIn() && isValidId(workspaceId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(workspaceId)
+        && isValidWorkspace(incoming(), workspaceId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(workspaceId)
+        && existing().ownerId == request.auth.uid
+        && isValidWorkspace(incoming(), workspaceId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'domain', 'archived', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['graphVersion', 'entitiesCount', 'relationshipsCount', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Versioned Graph Snapshots (Master Gate enforced)
+      match /snapshots/{snapshotId} {
+        allow get: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(snapshotId)
+          && isWorkspaceOwner(workspaceId);
+        allow list: if false;
+        allow create: if isVerifiedUser()
+          && isValidId(workspaceId)
+          && snapshotId == 'current'
+          && isValidSnapshot(incoming(), workspaceId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isWorkspaceOwnerAfter(workspaceId);
+        allow update: if isVerifiedUser()
+          && isValidId(workspaceId)
+          && snapshotId == 'current'
+          && isValidSnapshot(incoming(), workspaceId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'graphVersion', 'entities', 'relationships', 'evidence',
+            'assumptions', 'constraints', 'scenarios', 'updatedAt'
+          ])
+          && isWorkspaceOwner(workspaceId);
+        allow delete: if false;
+      }
+
+      // Append-only Analysis Runs (Master Gate enforced)
+      match /analysisRuns/{runId} {
+        allow get: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(runId)
+          && isWorkspaceOwner(workspaceId);
+        allow list: if isSignedIn()
+          && isWorkspaceOwner(workspaceId);
+        allow create: if isVerifiedUser()
+          && isValidId(workspaceId)
+          && isValidId(runId)
+          && isValidAnalysisRun(incoming(), workspaceId, runId)
+          && incoming().createdAt == request.time
+          && isWorkspaceOwner(workspaceId);
+        allow update, delete: if false;
+      }
+
+      // Append-only Audit Trail (Master Gate enforced)
+      match /auditEvents/{eventId} {
+        allow get: if isSignedIn()
+          && isValidId(workspaceId)
+          && isValidId(eventId)
+          && isWorkspaceOwner(workspaceId);
+        allow list: if isSignedIn()
+          && isWorkspaceOwner(workspaceId);
+        allow create: if isVerifiedUser()
+          && isValidId(workspaceId)
+          && isValidId(eventId)
+          && isValidAuditEvent(incoming(), workspaceId, eventId)
+          && incoming().createdAt == request.time
+          && isWorkspaceOwnerAfter(workspaceId);
+        allow update, delete: if false;
+      }
+    }
+
+    function isRepoConnectionOwner(connectionId) {
+      return exists(/databases/$(database)/documents/repositoryConnections/$(connectionId))
+        && get(/databases/$(database)/documents/repositoryConnections/$(connectionId)).data.ownerId == request.auth.uid;
+    }
+
+    function isRepoConnectionOwnerAfter(connectionId) {
+      return existsAfter(/databases/$(database)/documents/repositoryConnections/$(connectionId))
+        && getAfter(/databases/$(database)/documents/repositoryConnections/$(connectionId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidRepositoryConnection(data, connectionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'fullName', 'owner', 'name', 'canonicalUrl',
+          'description', 'defaultBranch', 'selectedBranch',
+          'latestCommitSha', 'latestSnapshotId', 'latestScanStatus',
+          'indexedFileCount', 'parsedFileCount', 'resolvedLocalDependencies',
+          'externalDependencies', 'unresolvedImports', 'circularDependenciesCount',
+          'linkedWorkspaceIds', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'fullName', 'owner', 'name', 'canonicalUrl',
+          'description', 'defaultBranch', 'selectedBranch',
+          'latestCommitSha', 'latestSnapshotId', 'latestScanStatus',
+          'primaryLanguage', 'indexedFileCount', 'parsedFileCount',
+          'resolvedLocalDependencies', 'externalDependencies',
+          'unresolvedImports', 'circularDependenciesCount',
+          'linkedWorkspaceIds', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id == connectionId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 3 && data.fullName.size() <= 160
+        && data.owner is string && data.owner.size() >= 1 && data.owner.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.canonicalUrl is string && data.canonicalUrl.size() <= 260
+        && data.description is string && data.description.size() <= 600
+        && data.defaultBranch is string && data.defaultBranch.size() >= 1 && data.defaultBranch.size() <= 140
+        && data.selectedBranch is string && data.selectedBranch.size() >= 1 && data.selectedBranch.size() <= 140
+        && data.latestCommitSha is string && data.latestCommitSha.size() >= 7 && data.latestCommitSha.size() <= 40
+        && isValidId(data.latestSnapshotId)
+        && data.latestScanStatus in ['completed', 'completed_partial']
+        && (!('primaryLanguage' in data) || (data.primaryLanguage is string && data.primaryLanguage.size() <= 64))
+        && data.indexedFileCount is number && data.indexedFileCount >= 0 && data.indexedFileCount <= 10000
+        && data.parsedFileCount is number && data.parsedFileCount >= 0 && data.parsedFileCount <= 10000
+        && data.resolvedLocalDependencies is number && data.resolvedLocalDependencies >= 0 && data.resolvedLocalDependencies <= 50000
+        && data.externalDependencies is number && data.externalDependencies >= 0 && data.externalDependencies <= 50000
+        && data.unresolvedImports is number && data.unresolvedImports >= 0 && data.unresolvedImports <= 50000
+        && data.circularDependenciesCount is number && data.circularDependenciesCount >= 0 && data.circularDependenciesCount <= 1000
+        && data.linkedWorkspaceIds is list && data.linkedWorkspaceIds.size() <= 30
+        && (data.linkedWorkspaceIds.size() == 0 || data.linkedWorkspaceIds[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRepositorySnapshot(data, connectionId, snapshotId) {
+      return data.keys().hasAll([
+          'id', 'connectionId', 'ownerId', 'branch', 'commitSha',
+          'scanStatus', 'durationMs', 'repository', 'limits', 'coverage',
+          'warnings', 'technologies', 'cycles', 'envVarNames',
+          'chunkCounts', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'connectionId', 'ownerId', 'branch', 'commitSha',
+          'scanStatus', 'durationMs', 'repository', 'limits', 'coverage',
+          'warnings', 'technologies', 'cycles', 'envVarNames',
+          'chunkCounts', 'schemaVersion', 'symbolAnalysisMeta', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == snapshotId
+        && isValidId(data.connectionId) && data.connectionId == connectionId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.branch is string && data.branch.size() >= 1 && data.branch.size() <= 140
+        && data.commitSha is string && data.commitSha.size() >= 7 && data.commitSha.size() <= 40
+        && data.scanStatus in ['completed', 'completed_partial']
+        && data.durationMs is number && data.durationMs >= 0 && data.durationMs <= 300000
+        && data.repository is map
+        && data.limits is map
+        && data.coverage is map
+        && data.warnings is list && data.warnings.size() <= 40
+        && (data.warnings.size() == 0 || data.warnings[0] is string)
+        && data.technologies is list && data.technologies.size() <= 40
+        && (data.technologies.size() == 0 || data.technologies[0] is map)
+        && data.cycles is list && data.cycles.size() <= 30
+        && (data.cycles.size() == 0 || data.cycles[0] is map)
+        && data.envVarNames is list && data.envVarNames.size() <= 80
+        && (data.envVarNames.size() == 0 || data.envVarNames[0] is string)
+        && data.chunkCounts is map
+        && (!('schemaVersion' in data) || (data.schemaVersion is number && data.schemaVersion >= 1 && data.schemaVersion <= 10))
+        && (!('symbolAnalysisMeta' in data) || data.symbolAnalysisMeta is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRepositoryChunk(data, connectionId, snapshotId, chunkId) {
+      return data.keys().hasAll([
+          'id', 'connectionId', 'snapshotId', 'ownerId',
+          'chunkKind', 'chunkIndex', 'items', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'connectionId', 'snapshotId', 'ownerId',
+          'chunkKind', 'chunkIndex', 'items', 'createdAt'
+        ])
+        && isValidId(data.id) && data.id == chunkId
+        && isValidId(data.connectionId) && data.connectionId == connectionId
+        && isValidId(data.snapshotId) && data.snapshotId == snapshotId
+        && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.chunkKind in [
+          'files', 'imports', 'nodes', 'edges', 'evidence',
+          'symbols', 'symbol_references', 'call_sites', 'symbol_edges'
+        ]
+        && data.chunkIndex is number && data.chunkIndex >= 0 && data.chunkIndex <= 100
+        && data.items is list && data.items.size() <= 100
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.createdAt is timestamp;
+    }
+
+    function isCanonicalOwnerConnectionId(connectionId) {
+      return isSignedIn()
+        && isValidId(connectionId)
+        && connectionId.size() > request.auth.uid.size() + 4
+        && connectionId[0 : request.auth.uid.size() + 4] == ('rc_' + request.auth.uid + '_');
+    }
+
+    // Owner-scoped Public GitHub Repository Intelligence Connections
+    match /repositoryConnections/{connectionId} {
+      allow get: if isSignedIn()
+        && isValidId(connectionId)
+        && (
+          (resource != null && existing().ownerId == request.auth.uid)
+          || (resource == null && isCanonicalOwnerConnectionId(connectionId))
+        );
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isCanonicalOwnerConnectionId(connectionId)
+        && isValidRepositoryConnection(incoming(), connectionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(connectionId)
+        && existing().ownerId == request.auth.uid
+        && isValidRepositoryConnection(incoming(), connectionId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().fullName == existing().fullName
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'description', 'defaultBranch', 'selectedBranch',
+            'latestCommitSha', 'latestSnapshotId', 'latestScanStatus',
+            'primaryLanguage', 'indexedFileCount', 'parsedFileCount',
+            'resolvedLocalDependencies', 'externalDependencies',
+            'unresolvedImports', 'circularDependenciesCount',
+            'linkedWorkspaceIds', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['linkedWorkspaceIds', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Commit-pinned Repository Analysis Snapshot Headers (Master Gate enforced)
+      match /snapshots/{snapshotId} {
+        allow get: if isSignedIn()
+          && isValidId(connectionId)
+          && isValidId(snapshotId)
+          && isRepoConnectionOwner(connectionId);
+        allow list: if isSignedIn()
+          && isRepoConnectionOwner(connectionId);
+        allow create: if isVerifiedUser()
+          && isValidId(connectionId)
+          && isValidId(snapshotId)
+          && isValidRepositorySnapshot(incoming(), connectionId, snapshotId)
+          && incoming().createdAt == request.time
+          && isRepoConnectionOwnerAfter(connectionId);
+        allow update, delete: if false;
+
+        // Bounded Snapshot Data Chunks (Master Gate enforced)
+        match /chunks/{chunkId} {
+          allow get: if isSignedIn()
+            && isValidId(connectionId)
+            && isValidId(snapshotId)
+            && isValidId(chunkId)
+            && isRepoConnectionOwner(connectionId);
+          allow list: if isSignedIn()
+            && isRepoConnectionOwner(connectionId);
+          allow create: if isVerifiedUser()
+            && isValidId(connectionId)
+            && isValidId(snapshotId)
+            && isValidId(chunkId)
+            && isValidRepositoryChunk(incoming(), connectionId, snapshotId, chunkId)
+            && incoming().createdAt == request.time
+            && isRepoConnectionOwner(connectionId);
+          allow update, delete: if false;
+        }
+      }
+    }
+  }
+}
